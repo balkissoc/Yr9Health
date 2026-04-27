@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Year 9 Health Quest</title>
+  <meta name="description" content="A game-style Year 9 Health revision quiz covering identity, character strengths, respect, empathy, refusal skills, coping skills and consent." />
+  <style>
+    :root {
+      --bg1: #0b1026;
+      --bg2: #16245a;
+      --card: rgba(255,255,255,0.12);
+      --card2: rgba(255,255,255,0.18);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #7dd3fc;
+      --accent2: #facc15;
+      --good: #22c55e;
+      --bad: #ef4444;
+      --warn: #f97316;
+      --purple: #a78bfa;
+      --pink: #f472b6;
+      --shadow: 0 20px 60px rgba(0,0,0,0.35);
+      --radius: 24px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 20%, rgba(125, 211, 252, 0.25), transparent 24%),
+        radial-gradient(circle at 85% 5%, rgba(244, 114, 182, 0.20), transparent 24%),
+        radial-gradient(circle at 65% 85%, rgba(250, 204, 21, 0.18), transparent 30%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow-x: hidden;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(#fff 0.8px, transparent 0.8px),
+        radial-gradient(#fff 0.7px, transparent 0.7px);
+      background-size: 90px 90px, 140px 140px;
+      background-position: 0 0, 30px 60px;
+      opacity: 0.15;
+      animation: drift 25s linear infinite;
+    }
+
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(90px); }
+    }
+
+    .app {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 24px 0 70px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header.hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .hero-card, .score-card, .question-card, .side-card {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: linear-gradient(180deg, var(--card2), var(--card));
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+    }
+
+    .hero-card {
+      padding: 28px;
+      min-height: 230px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "🧠";
+      position: absolute;
+      right: 18px;
+      bottom: -18px;
+      font-size: 130px;
+      opacity: 0.12;
+      transform: rotate(-8deg);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(125, 211, 252, 0.14);
+      color: #bae6fd;
+      border: 1px solid rgba(125, 211, 252, 0.30);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: .02em;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.55;
+      max-width: 640px;
+      margin: 0 0 18px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: relative;
+      z-index: 2;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-weight: 850;
+      cursor: pointer;
+      color: #08111f;
+      background: var(--accent);
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      box-shadow: 0 10px 30px rgba(125,211,252,0.25);
+      min-height: 44px;
+    }
+
+    button:hover { transform: translateY(-1px) scale(1.01); }
+    button:active { transform: translateY(1px) scale(0.99); }
+    button.secondary {
+      background: rgba(255,255,255,0.12);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: none;
+    }
+    button.gold {
+      background: linear-gradient(135deg, #facc15, #fb923c);
+      color: #1f1300;
+      box-shadow: 0 10px 30px rgba(250,204,21,0.25);
+    }
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      border: 1px solid rgba(248,113,113,0.35);
+      box-shadow: none;
+    }
+    button:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .score-card {
+      padding: 22px;
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      background: linear-gradient(135deg, rgba(125,211,252,.3), rgba(250,204,21,.28));
+      border: 1px solid rgba(255,255,255,.20);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .metric {
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.12);
+      text-align: center;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      color: white;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+
+    .metric span {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: .06em;
+    }
+
+    .progress-wrap {
+      height: 14px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--pink));
+      border-radius: 999px;
+      transition: width .35s ease;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .question-card {
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp .35s ease both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .q-head {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #dbeafe;
+      background: rgba(59, 130, 246, 0.20);
+      border: 1px solid rgba(96,165,250,0.25);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-weight: 850;
+      font-size: 13px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-weight: 850;
+      font-size: 12px;
+      color: #fff7ed;
+      background: rgba(249, 115, 22, 0.20);
+      border: 1px solid rgba(251, 146, 60, .28);
+      white-space: nowrap;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3vw, 36px);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .prompt {
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0 0 16px;
+      font-size: 15px;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+      margin: 16px 0 18px;
+    }
+
+    .option {
+      position: relative;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.13);
+      background: rgba(255,255,255,0.09);
+      cursor: pointer;
+      min-height: 58px;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      user-select: none;
+    }
+
+    .option:hover {
+      background: rgba(255,255,255,0.14);
+      transform: translateX(3px);
+    }
+
+    .option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .option .bubble {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.38);
+      display: grid;
+      place-items: center;
+      color: transparent;
+      font-size: 16px;
+      font-weight: 900;
+      transition: all .15s ease;
+      background: rgba(255,255,255,0.05);
+    }
+
+    .option.selected {
+      border-color: rgba(125, 211, 252, 0.62);
+      background: rgba(125, 211, 252, 0.15);
+    }
+
+    .option.selected .bubble {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 6px rgba(125, 211, 252, 0.13);
+    }
+
+    .option.correct {
+      border-color: rgba(34,197,94,0.85);
+      background: rgba(34,197,94,0.18);
+    }
+
+    .option.wrong {
+      border-color: rgba(239,68,68,0.85);
+      background: rgba(239,68,68,0.16);
+    }
+
+    .option.correct .bubble {
+      background: var(--good);
+      border-color: var(--good);
+      color: #052e16;
+    }
+
+    .option.wrong .bubble {
+      background: var(--bad);
+      border-color: var(--bad);
+      color: #450a0a;
+    }
+
+    .option small {
+      display: block;
+      color: #cbd5e1;
+      margin-top: 3px;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+
+    .matching-grid, .virtue-grid {
+      display: grid;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 1fr minmax(200px, 280px);
+      gap: 10px;
+      align-items: center;
+      padding: 13px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.13);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .match-row .label-title {
+      font-weight: 850;
+      margin-bottom: 3px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px 13px;
+      min-height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(15,23,42,0.85);
+      color: var(--text);
+      font-weight: 750;
+      outline: none;
+    }
+
+    select.correct {
+      border-color: var(--good);
+      box-shadow: 0 0 0 4px rgba(34,197,94,0.12);
+    }
+
+    select.wrong {
+      border-color: var(--bad);
+      box-shadow: 0 0 0 4px rgba(239,68,68,0.12);
+    }
+
+    .feedback {
+      display: none;
+      margin: 16px 0 0;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(15,23,42,0.45);
+      border: 1px solid rgba(255,255,255,0.12);
+      line-height: 1.45;
+      color: #e2e8f0;
+    }
+
+    .feedback.show { display: block; }
+
+    .feedback.good {
+      border-color: rgba(34,197,94,0.35);
+      background: rgba(34,197,94,0.13);
+    }
+
+    .feedback.mid {
+      border-color: rgba(250,204,21,0.35);
+      background: rgba(250,204,21,0.11);
+    }
+
+    .feedback.bad {
+      border-color: rgba(239,68,68,0.35);
+      background: rgba(239,68,68,0.11);
+    }
+
+    .q-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .side {
+      display: grid;
+      gap: 14px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .side-card {
+      padding: 18px;
+    }
+
+    .side-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .badge-list, .topic-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.10);
+      color: #e2e8f0;
+      font-weight: 750;
+      font-size: 13px;
+    }
+
+    .badge.locked {
+      opacity: .45;
+      filter: grayscale(1);
+    }
+
+    .badge .emoji {
+      width: 24px;
+      text-align: center;
+      font-size: 18px;
+    }
+
+    .topic {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.07);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .topic.done { color: #bbf7d0; background: rgba(34,197,94,0.12); }
+
+    .topic b { color: inherit; }
+
+    .character-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+    }
+
+    .strength-option {
+      padding: 12px 12px;
+      min-height: 70px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+
+    .strength-option:hover { transform: translateY(-2px); background: rgba(255,255,255,0.13); }
+    .strength-option.selected {
+      background: rgba(125,211,252,0.18);
+      border-color: rgba(125,211,252,0.65);
+      box-shadow: 0 0 0 4px rgba(125,211,252,0.10);
+    }
+    .strength-option .name {
+      font-weight: 900;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .strength-option .virtue {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .reward-screen {
+      text-align: center;
+      padding: 30px 20px;
+    }
+
+    .reward-screen .trophy {
+      font-size: clamp(70px, 14vw, 150px);
+      display: block;
+      animation: pop 1s ease both;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(.2) rotate(-12deg); opacity: 0; }
+      70% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    .final-score {
+      font-size: clamp(44px, 8vw, 80px);
+      font-weight: 950;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      margin: 10px 0;
+      color: #fef08a;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .summary-item {
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      text-align: left;
+    }
+
+    .summary-item b { display: block; margin-bottom: 4px; }
+    .summary-item span { color: var(--muted); font-size: 13px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px);
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.92);
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 10;
+      transition: all .2s ease;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 14px;
+      border-radius: 3px;
+      top: -20px;
+      z-index: 20;
+      animation: confettiFall 1.8s linear forwards;
+      pointer-events: none;
+    }
+
+    @keyframes confettiFall {
+      to { transform: translateY(calc(100vh + 40px)) rotate(720deg); opacity: 0.2; }
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .source-note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.07);
+      border: 1px dashed rgba(255,255,255,0.18);
+      color: #d1d5db;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 900px) {
+      header.hero, .layout { grid-template-columns: 1fr; }
+      .side { position: static; }
+    }
+
+    @media (max-width: 620px) {
+      .app { width: min(100% - 18px, 1120px); padding-top: 12px; }
+      .hero-card, .score-card, .question-card, .side-card { border-radius: 20px; }
+      .hero-card { padding: 20px; min-height: auto; }
+      .metric-grid { grid-template-columns: 1fr 1fr 1fr; }
+      .match-row { grid-template-columns: 1fr; }
+      .q-head { flex-direction: column; }
+      .pill { white-space: normal; }
+      button { width: 100%; }
+      .hero-actions, .q-actions { align-items: stretch; }
+      .q-actions > * { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <main class="app">
+    <header class="hero">
+      <section class="hero-card">
+        <div class="eyebrow">🎮 Year 9 Health Revision Game</div>
+        <h1>Health Quest</h1>
+        <p class="subtitle">
+          Battle the Boredom Boss, collect badges, and revise identity, strengths, respect, empathy, refusal skills, coping skills and consent.
+        </p>
+        <div class="hero-actions">
+          <button class="gold" id="startBtn">Start Quest</button>
+          <button class="secondary" id="reviewBtn">Review Mode</button>
+          <button class="danger" id="resetBtn">Reset Scoreboard</button>
+        </div>
+        <div class="source-note">
+          Built as a static GitHub Pages quiz. Results are stored only in this browser using localStorage.
+        </div>
+      </section>
+
+      <aside class="score-card">
+        <div class="score-top">
+          <div>
+            <div class="eyebrow">Live scoreboard</div>
+            <div class="note" id="rankText">Rank: Rookie of Respect</div>
+          </div>
+          <div class="avatar" id="avatar">🛡️</div>
+        </div>
+        <div class="metric-grid">
+          <div class="metric"><strong id="scoreNow">0</strong><span>Score</span></div>
+          <div class="metric"><strong id="streakNow">0</strong><span>Streak</span></div>
+          <div class="metric"><strong id="bestNow">0</strong><span>Best</span></div>
+        </div>
+        <div class="progress-wrap" aria-label="Quiz progress">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="note" id="progressText">0 of 13 levels complete.</div>
+      </aside>
+    </header>
+
+    <section class="layout">
+      <div id="quizArea"></div>
+
+      <aside class="side">
+        <section class="side-card">
+          <h3>🏅 Badge Cabinet</h3>
+          <div class="badge-list" id="badgeList"></div>
+        </section>
+        <section class="side-card">
+          <h3>🗺️ Quest Map</h3>
+          <div class="topic-list" id="topicList"></div>
+        </section>
+        <section class="side-card">
+          <h3>💡 Tiny Study Tip</h3>
+          <p class="note" id="studyTip">CAPSULE G is a memory aid. Say it like a secret code, then decode each respectful behaviour.</p>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const strengths = [
+      { name: "Appreciation", virtue: "Transcendence" },
+      { name: "Spirituality", virtue: "Transcendence" },
+      { name: "Gratitude", virtue: "Transcendence" },
+      { name: "Hope", virtue: "Transcendence" },
+      { name: "Humour", virtue: "Transcendence" },
+      { name: "Forgiveness + Mercy", virtue: "Temperance" },
+      { name: "Humility and Modesty", virtue: "Temperance" },
+      { name: "Prudence", virtue: "Temperance" },
+      { name: "Self-Regulation", virtue: "Temperance" },
+      { name: "Teamwork", virtue: "Justice" },
+      { name: "Fairness", virtue: "Justice" },
+      { name: "Leadership", virtue: "Justice" },
+      { name: "Love", virtue: "Humanity" },
+      { name: "Kindness", virtue: "Humanity" },
+      { name: "Social Intelligence", virtue: "Humanity" },
+      { name: "Bravery", virtue: "Courage" },
+      { name: "Persistence", virtue: "Courage" },
+      { name: "Honesty", virtue: "Courage" },
+      { name: "Zest", virtue: "Courage" },
+      { name: "Creativity", virtue: "Wisdom" },
+      { name: "Curiosity", virtue: "Wisdom" },
+      { name: "Open-Mindedness + Judgement", virtue: "Wisdom" },
+      { name: "Love of Learning", virtue: "Wisdom" },
+      { name: "Perspective", virtue: "Wisdom" }
+    ];
+
+    const virtueOptions = ["Courage", "Transcendence", "Temperance", "Justice", "Humanity", "Wisdom"];
+    const questionBank = [
+      {
+        id: "strengths-pick-two",
+        title: "Character Strength Draft Pick",
+        type: "strengthPick",
+        topic: "Character strengths",
+        badge: "Strength Scout",
+        instruction: "Pick exactly 2 character strengths from the 24 strengths. There is no wrong choice here — this is a self-reflection question.",
+        points: 2,
+        explanation: "Character strengths are personal qualities that can help shape positive identity, leadership and behaviour. Your two selected strengths are your starter powers for the quest.",
+        choices: strengths
+      },
+      {
+        id: "identity-factors",
+        title: "Identity Influencer Detector",
+        type: "multi",
+        topic: "Identity and health behaviours",
+        badge: "Identity Investigator",
+        instruction: "Pick all the primary factors that shape adolescent identities and health behaviours.",
+        points: 6,
+        min: 1,
+        correct: [
+          "Cultural beliefs and practices",
+          "Family",
+          "Societal norms",
+          "Stereotypes and expectations",
+          "The media",
+          "Body image"
+        ],
+        options: [
+          "Cultural beliefs and practices",
+          "Family",
+          "Weather",
+          "Societal norms",
+          "Favourite pizza topping",
+          "Stereotypes and expectations",
+          "Age",
+          "The media",
+          "Body image",
+          "Shoe size",
+          "Phone battery percentage"
+        ],
+        explanation: "These factors can influence diet, physical activity, self-esteem, relationships, mental wellbeing, risk-taking and help-seeking behaviour."
+      },
+      {
+        id: "virtue-sort",
+        title: "Virtue Vault",
+        type: "matching",
+        topic: "Character virtues",
+        badge: "Virtue Sorter",
+        instruction: "Select the correct virtue column for each character strength.",
+        points: 6,
+        pairs: [
+          { label: "Honesty", hint: "Presenting oneself genuinely and taking responsibility.", answer: "Courage" },
+          { label: "Gratitude", hint: "Being aware of and thankful for good things.", answer: "Transcendence" },
+          { label: "Self-Regulation", hint: "Controlling one's appetites and emotions.", answer: "Temperance" },
+          { label: "Fairness", hint: "Treating all people according to justice.", answer: "Justice" },
+          { label: "Kindness", hint: "Doing favours and good deeds for others.", answer: "Humanity" },
+          { label: "Creativity", hint: "Thinking of novel and useful ways to do things.", answer: "Wisdom" }
+        ],
+        options: virtueOptions,
+        explanation: "The six virtue columns are Courage, Transcendence, Temperance, Justice, Humanity and Wisdom. Each column contains related character strengths."
+      },
+      {
+        id: "respect-capsule",
+        title: "CAPSULE G Respect Code",
+        type: "multi",
+        topic: "Respect",
+        badge: "Respect Ranger",
+        instruction: "Decode CAPSULE G. Select the respectful behaviours in the memory aid.",
+        points: 8,
+        correct: [
+          "Common ground",
+          "Active listening",
+          "Polite",
+          "Serve others",
+          "Understand others",
+          "Listen actively",
+          "Empathy for differences",
+          "Gratitude"
+        ],
+        options: [
+          "Common ground",
+          "Argue louder",
+          "Active listening",
+          "Polite",
+          "Serve others",
+          "Understand others",
+          "Win every conversation",
+          "Listen actively",
+          "Empathy for differences",
+          "Gratitude",
+          "Roll your eyes professionally",
+          "Pretend you did not hear them"
+        ],
+        explanation: "Respect is shown through action: listening, politeness, understanding, empathy, service, gratitude and looking for common ground."
+      },
+      {
+        id: "empathy-cyberbullying",
+        title: "Scenario: The Screenshot Storm",
+        type: "single",
+        topic: "Empathy scenarios",
+        badge: "Empathy Hero",
+        instruction: "A friend is being bullied by messages and posts online. Pick the best feeling + empathy response.",
+        points: 3,
+        correct: "Sad, embarrassed or unsafe — listen carefully, show you care, and help them get support from a trusted adult.",
+        options: [
+          "Happy — join the bullies because it is only online.",
+          "Confused — change the topic and pretend it did not happen.",
+          "Sad, embarrassed or unsafe — listen carefully, show you care, and help them get support from a trusted adult.",
+          "Excited — ask for screenshots so you can share the drama."
+        ],
+        explanation: "Empathy means trying to understand and connect with how the person is feeling. Bullying should be taken seriously and support should be involved."
+      },
+      {
+        id: "empathy-left-out",
+        title: "Scenario: The Lunch Table Freeze-Out",
+        type: "single",
+        topic: "Empathy scenarios",
+        badge: "Kindness Captain",
+        instruction: "A classmate is left out at lunch and looks upset. What is the best response?",
+        points: 3,
+        correct: "Lonely or rejected — invite them over, ask how they are, and include them without making a big scene.",
+        options: [
+          "Lonely or rejected — invite them over, ask how they are, and include them without making a big scene.",
+          "Proud — tell everyone they probably wanted to sit alone.",
+          "Angry — laugh so the group thinks you are funny.",
+          "Bored — ignore them because lunch is not your problem."
+        ],
+        explanation: "Showing empathy can be simple: notice, include, ask and care."
+      },
+      {
+        id: "empathy-sports",
+        title: "Scenario: The Missed Shot Meltdown",
+        type: "single",
+        topic: "Empathy scenarios",
+        badge: "Team Mate",
+        instruction: "A teammate misses the final shot and gets mocked. Pick the strongest empathy response.",
+        points: 3,
+        correct: "Disappointed and embarrassed — remind them one mistake does not define them and stop the mocking.",
+        options: [
+          "Disappointed and embarrassed — remind them one mistake does not define them and stop the mocking.",
+          "Lazy and useless — tell them to practise for once.",
+          "Happy — make a meme so everyone can laugh later.",
+          "Nothing — only the scoreboard matters."
+        ],
+        explanation: "Empathy does not mean pretending mistakes did not happen. It means responding with care and respect."
+      },
+      {
+        id: "empathy-body-image",
+        title: "Scenario: Mirror Monster",
+        type: "single",
+        topic: "Empathy scenarios",
+        badge: "Body Image Ally",
+        instruction: "A friend says they hate how they look after scrolling social media. What is the best response?",
+        points: 3,
+        correct: "Insecure or upset — listen without judging, remind them social media can be unrealistic, and encourage healthy support.",
+        options: [
+          "Insecure or upset — listen without judging, remind them social media can be unrealistic, and encourage healthy support.",
+          "Jealous — tell them to stop being dramatic.",
+          "Motivated — suggest they skip meals to look like influencers.",
+          "Annoying — send them more fitness videos."
+        ],
+        explanation: "Body image can affect self-esteem, diet, exercise and mental wellbeing. Support should be kind, realistic and safe."
+      },
+      {
+        id: "empathy-family-pressure",
+        title: "Scenario: The Pressure Cooker",
+        type: "single",
+        topic: "Empathy scenarios",
+        badge: "Pressure Ninja",
+        instruction: "A friend is stressed because family expectations feel too heavy. What is a strong empathy response?",
+        points: 3,
+        correct: "Overwhelmed — ask what it feels like for them, listen, and help them identify a safe person to talk to.",
+        options: [
+          "Overwhelmed — ask what it feels like for them, listen, and help them identify a safe person to talk to.",
+          "Weak — tell them everyone has problems.",
+          "Lucky — say at least their family cares, then walk away.",
+          "Dramatic — copy their complaint into the group chat."
+        ],
+        explanation: "Family can strongly influence identity and behaviour. Empathy means listening before judging."
+      },
+      {
+        id: "refusal-skills",
+        title: "Peer Pressure Shield Generator",
+        type: "multi",
+        topic: "Refusal skills",
+        badge: "No-Pressure Pro",
+        instruction: "Select the refusal skills that help someone respond assertively to pressure.",
+        points: 10,
+        correct: [
+          "Just say no",
+          "Suggest an alternative activity",
+          "Leave the situation",
+          "Reverse the pressure",
+          "Use humour",
+          "Ignore the offer",
+          "Give an excuse",
+          "Pass the blame",
+          "Pull in help",
+          "Change the subject"
+        ],
+        options: [
+          "Just say no",
+          "Suggest an alternative activity",
+          "Leave the situation",
+          "Reverse the pressure",
+          "Use humour",
+          "Copy what everyone else is doing",
+          "Ignore the offer",
+          "Give an excuse",
+          "Pass the blame",
+          "Pull in help",
+          "Change the subject",
+          "Say yes so no one gets annoyed",
+          "Insult the person until they stop",
+          "Post about it online immediately"
+        ],
+        explanation: "Assertiveness is balanced: you protect your rights, wants and needs while still considering others."
+      },
+      {
+        id: "positive-coping",
+        title: "Coping Skills Power-Up",
+        type: "multi",
+        topic: "Positive coping",
+        badge: "Coping Builder",
+        instruction: "Select the positive coping skills.",
+        points: 8,
+        correct: [
+          "Accept responsibility",
+          "Positive appraisal",
+          "Self-control",
+          "Distraction / distancing",
+          "Praying for guidance and strength / meditation",
+          "Emotional disclosure / seek social support",
+          "Problem solving",
+          "Time management"
+        ],
+        options: [
+          "Accept responsibility",
+          "Positive appraisal",
+          "Self-control",
+          "Start a rumour",
+          "Distraction / distancing",
+          "Praying for guidance and strength / meditation",
+          "Emotional disclosure / seek social support",
+          "Problem solving",
+          "Pretend nothing matters forever",
+          "Time management",
+          "Break something to feel better",
+          "Blame everyone else"
+        ],
+        explanation: "Positive coping helps you manage stress, learn from problems, seek support and make healthier choices."
+      },
+      {
+        id: "negative-coping",
+        title: "Coping Trap Detector",
+        type: "multi",
+        topic: "Negative coping",
+        badge: "Trap Spotter",
+        instruction: "Select the negative coping strategies.",
+        points: 5,
+        correct: [
+          "Self harm",
+          "Drugs and/or alcohol",
+          "Distancing",
+          "Confrontational",
+          "Escape or avoid"
+        ],
+        options: [
+          "Self harm",
+          "Drugs and/or alcohol",
+          "Problem solving",
+          "Distancing",
+          "Confrontational",
+          "Seek social support",
+          "Escape or avoid",
+          "Time management",
+          "Positive appraisal",
+          "Meditation"
+        ],
+        explanation: "Negative coping may reduce discomfort briefly but can increase harm, avoidance, conflict or risk."
+      },
+      {
+        id: "science-test",
+        title: "Scenario: Science Test Boss Fight",
+        type: "multi",
+        topic: "Coping scenarios",
+        badge: "Bounce-Back Boss",
+        instruction: "You performed poorly in a science test. Select exactly 2 positive and 2 negative coping strategies from the choices.",
+        points: 4,
+        exactCount: 4,
+        correct: [
+          "Positive: review the test, identify weak areas, and ask the teacher for help",
+          "Positive: make a study plan and manage your time before the next test",
+          "Negative: hide the test and pretend it never happened",
+          "Negative: lash out at someone or blame everyone else"
+        ],
+        options: [
+          "Positive: review the test, identify weak areas, and ask the teacher for help",
+          "Negative: hide the test and pretend it never happened",
+          "Positive: make a study plan and manage your time before the next test",
+          "Neutral: change your favourite colour to look smarter",
+          "Negative: lash out at someone or blame everyone else",
+          "Unhelpful: quit science immediately and become a professional snack reviewer"
+        ],
+        explanation: "A strong answer can identify two positive coping strategies, such as problem solving and time management, and two negative ones, such as avoidance and confrontation."
+      },
+      {
+        id: "consent",
+        title: "Consent Checkpoint",
+        type: "single",
+        topic: "Consent",
+        badge: "Consent Champion",
+        instruction: "At a party, someone leans away and says, “I’m not sure.” What is the respectful and lawful response?",
+        points: 5,
+        correct: "Stop immediately, check that they are okay, and only continue if there is clear and freely given consent.",
+        options: [
+          "Keep going because they did not loudly say no.",
+          "Pressure them until they decide.",
+          "Stop immediately, check that they are okay, and only continue if there is clear and freely given consent.",
+          "Ask friends to convince them."
+        ],
+        explanation: "Consent must be clear, freely given and ongoing. Someone can change their mind at any time."
+      }
+    ];
+
+    const tips = [
+      "Empathy is not a speech. It usually starts with listening.",
+      "CAPSULE G sounds like a secret agent gadget. Use it to remember respect behaviours.",
+      "A good refusal skill protects your boundary without turning the moment into a movie explosion.",
+      "Positive coping does not mean pretending everything is fine. It means choosing a helpful next move.",
+      "Consent is ongoing. If you are unsure, stop and ask.",
+      "Identity is shaped by many things at once — family, culture, media, body image, norms and expectations."
+    ];
+
+    const badgeDefinitions = questionBank.map(q => ({ name: q.badge, topic: q.topic }));
+
+    let state = {
+      started: false,
+      reviewMode: false,
+      current: 0,
+      score: 0,
+      streak: 0,
+      best: Number(localStorage.getItem("healthQuestBest") || 0),
+      answered: {},
+      badges: JSON.parse(localStorage.getItem("healthQuestBadges") || "[]")
+    };
+
+    const quizArea = document.getElementById("quizArea");
+    const scoreNow = document.getElementById("scoreNow");
+    const streakNow = document.getElementById("streakNow");
+    const bestNow = document.getElementById("bestNow");
+    const progressBar = document.getElementById("progressBar");
+    const progressText = document.getElementById("progressText");
+    const badgeList = document.getElementById("badgeList");
+    const topicList = document.getElementById("topicList");
+    const studyTip = document.getElementById("studyTip");
+    const rankText = document.getElementById("rankText");
+    const avatar = document.getElementById("avatar");
+
+    document.getElementById("startBtn").addEventListener("click", () => startQuiz(false));
+    document.getElementById("reviewBtn").addEventListener("click", () => startQuiz(true));
+    document.getElementById("resetBtn").addEventListener("click", resetBoard);
+
+    function startQuiz(review = false) {
+      state.started = true;
+      state.reviewMode = review;
+      state.current = 0;
+      state.score = 0;
+      state.streak = 0;
+      state.answered = {};
+      toast(review ? "Review mode: answers reveal after each level." : "Quest started. May the snacks be with you.");
+      render();
+    }
+
+    function resetBoard() {
+      localStorage.removeItem("healthQuestBest");
+      localStorage.removeItem("healthQuestBadges");
+      state.best = 0;
+      state.badges = [];
+      toast("Scoreboard reset. Fresh start unlocked.");
+      render();
+    }
+
+    function render() {
+      updateScore();
+      renderBadges();
+      renderTopics();
+      if (!state.started) {
+        renderIntro();
+      } else if (state.current >= questionBank.length) {
+        renderResults();
+      } else {
+        renderQuestion(questionBank[state.current]);
+      }
+    }
+
+    function updateScore() {
+      scoreNow.textContent = state.score;
+      streakNow.textContent = state.streak;
+      bestNow.textContent = state.best;
+      const done = Object.keys(state.answered).length;
+      const pct = Math.round((done / questionBank.length) * 100);
+      progressBar.style.width = pct + "%";
+      progressText.textContent = `${done} of ${questionBank.length} levels complete.`;
+      const rank = getRank(state.score);
+      rankText.textContent = "Rank: " + rank.label;
+      avatar.textContent = rank.emoji;
+      studyTip.textContent = tips[Math.min(tips.length - 1, state.current % tips.length)] || tips[0];
+    }
+
+    function getRank(score) {
+      if (score >= 55) return { label: "Grandmaster of Good Choices", emoji: "🏆" };
+      if (score >= 40) return { label: "Respect Wizard", emoji: "🧙" };
+      if (score >= 28) return { label: "Empathy Hero", emoji: "🦸" };
+      if (score >= 14) return { label: "Coping Commander", emoji: "🛡️" };
+      return { label: "Rookie of Respect", emoji: "🎒" };
+    }
+
+    function renderBadges() {
+      badgeList.innerHTML = "";
+      badgeDefinitions.forEach(b => {
+        const unlocked = state.badges.includes(b.name);
+        const div = document.createElement("div");
+        div.className = "badge" + (unlocked ? "" : " locked");
+        div.innerHTML = `<span class="emoji">${unlocked ? "🏅" : "🔒"}</span><span>${escapeHTML(b.name)}<small style="display:block;color:#cbd5e1;font-weight:600;">${escapeHTML(b.topic)}</small></span>`;
+        badgeList.appendChild(div);
+      });
+    }
+
+    function renderTopics() {
+      topicList.innerHTML = "";
+      questionBank.forEach((q, i) => {
+        const done = !!state.answered[q.id];
+        const div = document.createElement("div");
+        div.className = "topic" + (done ? " done" : "");
+        div.innerHTML = `<b>${i + 1}. ${escapeHTML(q.topic)}</b><span>${done ? "✓" : "…"}</span>`;
+        topicList.appendChild(div);
+      });
+    }
+
+    function renderIntro() {
+      quizArea.innerHTML = `
+        <section class="question-card reward-screen">
+          <span class="trophy">🚀</span>
+          <h2>Ready to defeat the Boredom Boss?</h2>
+          <p class="prompt">
+            This quiz is built for quick revision, instant feedback, badge rewards, and a scoreboard. It works on mobile, tablets and desktop.
+          </p>
+          <div class="summary-grid">
+            <div class="summary-item"><b>13 levels</b><span>Character strengths, identity, respect, empathy, refusal, coping and consent.</span></div>
+            <div class="summary-item"><b>Game mechanics</b><span>Streaks, badges, confetti and browser-only best score.</span></div>
+            <div class="summary-item"><b>GitHub ready</b><span>Upload this file to GitHub Pages and the quiz is online.</span></div>
+          </div>
+          <button class="gold" onclick="startQuiz(false)">Start Quest</button>
+        </section>`;
+    }
+
+    function renderQuestion(q) {
+      const index = state.current + 1;
+      const typeLabel = q.type === "single" ? "Pick one" : q.type === "matching" ? "Match" : q.type === "strengthPick" ? "Pick exactly 2" : "Pick all that apply";
+      quizArea.innerHTML = `
+        <section class="question-card" id="qCard">
+          <div class="q-head">
+            <span class="q-number">Level ${index} / ${questionBank.length}</span>
+            <span class="pill">${typeLabel}</span>
+          </div>
+          <h2>${escapeHTML(q.title)}</h2>
+          <p class="prompt">${escapeHTML(q.instruction)}</p>
+          <div id="interactive"></div>
+          <div class="feedback" id="feedback"></div>
+          <div class="q-actions">
+            <button class="secondary" id="prevBtn"${state.current === 0 ? " disabled" : ""}>Back</button>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="secondary" id="hintBtn">Hint</button>
+              <button class="gold" id="checkBtn">Check Answer</button>
+              <button id="nextBtn" disabled>Next Level</button>
+            </div>
+          </div>
+        </section>
+      `;
+
+      if (q.type === "strengthPick") renderStrengthPick(q);
+      if (q.type === "multi" || q.type === "single") renderOptions(q);
+      if (q.type === "matching") renderMatching(q);
+
+      document.getElementById("prevBtn").addEventListener("click", () => {
+        if (state.current > 0) {
+          state.current--;
+          render();
+        }
+      });
+      document.getElementById("hintBtn").addEventListener("click", () => showHint(q));
+      document.getElementById("checkBtn").addEventListener("click", () => checkAnswer(q));
+      document.getElementById("nextBtn").addEventListener("click", () => {
+        state.current++;
+        render();
+      });
+    }
+
+    function renderStrengthPick(q) {
+      const container = document.getElementById("interactive");
+      container.innerHTML = `<div class="character-grid"></div>`;
+      const grid = container.querySelector(".character-grid");
+      q.choices.forEach((s, i) => {
+        const item = document.createElement("div");
+        item.className = "strength-option";
+        item.dataset.value = s.name;
+        item.innerHTML = `<span class="name">${escapeHTML(s.name)}</span><span class="virtue">${escapeHTML(s.virtue)}</span>`;
+        item.addEventListener("click", () => {
+          const selected = [...grid.querySelectorAll(".strength-option.selected")];
+          if (item.classList.contains("selected")) {
+            item.classList.remove("selected");
+          } else {
+            if (selected.length >= 2) {
+              toast("Only two strengths. The Strength Bouncer is strict.");
+              return;
+            }
+            item.classList.add("selected");
+          }
+        });
+        grid.appendChild(item);
+      });
+    }
+
+    function renderOptions(q) {
+      const container = document.getElementById("interactive");
+      container.innerHTML = `<div class="options"></div>`;
+      const wrap = container.querySelector(".options");
+      q.options.forEach((opt, i) => {
+        const id = `${q.id}_${i}`;
+        const item = document.createElement("label");
+        item.className = "option";
+        item.dataset.value = opt;
+        item.innerHTML = `
+          <input id="${id}" type="${q.type === "single" ? "radio" : "checkbox"}" name="${q.id}" value="${escapeAttr(opt)}">
+          <span class="bubble">✓</span>
+          <span>${escapeHTML(opt)}</span>
+        `;
+        item.addEventListener("click", (event) => {
+          event.preventDefault();
+          if (q.type === "single") {
+            wrap.querySelectorAll(".option").forEach(el => {
+              el.classList.remove("selected");
+              el.querySelector("input").checked = false;
+            });
+            item.classList.add("selected");
+            item.querySelector("input").checked = true;
+          } else {
+            item.classList.toggle("selected");
+            item.querySelector("input").checked = item.classList.contains("selected");
+            if (q.exactCount) {
+              const selected = getSelectedOptions().length;
+              if (selected > q.exactCount) {
+                item.classList.remove("selected");
+                item.querySelector("input").checked = false;
+                toast(`Pick exactly ${q.exactCount}. Too many tabs open in your brain.`);
+              }
+            }
+          }
+        });
+        wrap.appendChild(item);
+      });
+    }
+
+    function renderMatching(q) {
+      const container = document.getElementById("interactive");
+      container.innerHTML = `<div class="matching-grid"></div>`;
+      const grid = container.querySelector(".matching-grid");
+      q.pairs.forEach((p, i) => {
+        const row = document.createElement("div");
+        row.className = "match-row";
+        row.innerHTML = `
+          <div>
+            <div class="label-title">${escapeHTML(p.label)}</div>
+            <div class="note">${escapeHTML(p.hint)}</div>
+          </div>
+          <select data-answer="${escapeAttr(p.answer)}" aria-label="${escapeAttr(p.label)}">
+            <option value="">Choose virtue...</option>
+            ${q.options.map(o => `<option value="${escapeAttr(o)}">${escapeHTML(o)}</option>`).join("")}
+          </select>
+        `;
+        grid.appendChild(row);
+      });
+    }
+
+    function getSelectedOptions() {
+      return [...document.querySelectorAll(".option.selected")].map(el => el.dataset.value);
+    }
+
+    function checkAnswer(q) {
+      const feedback = document.getElementById("feedback");
+      let result;
+
+      if (q.type === "strengthPick") {
+        const selected = [...document.querySelectorAll(".strength-option.selected")].map(el => el.dataset.value);
+        if (selected.length !== 2) {
+          toast("Pick exactly two strengths first.");
+          return;
+        }
+        result = {
+          correct: true,
+          earned: q.points,
+          message: `Your starter strengths: ${selected.join(" + ")}. Good choices. The quiz goblin approves.`
+        };
+        document.querySelectorAll(".strength-option.selected").forEach(el => el.classList.add("correct"));
+      }
+
+      if (q.type === "single") {
+        const selected = getSelectedOptions();
+        if (selected.length !== 1) {
+          toast("Pick one answer first.");
+          return;
+        }
+        const correct = selected[0] === q.correct;
+        decorateOptions(q);
+        result = {
+          correct,
+          earned: correct ? q.points : 0,
+          message: correct ? "Correct. Clean, calm and useful." : `Not quite. Correct answer: ${q.correct}`
+        };
+      }
+
+      if (q.type === "multi") {
+        const selected = getSelectedOptions();
+        if (selected.length === 0) {
+          toast("Pick at least one answer first.");
+          return;
+        }
+        if (q.exactCount && selected.length !== q.exactCount) {
+          toast(`Pick exactly ${q.exactCount} answers.`);
+          return;
+        }
+        const correctSet = new Set(q.correct);
+        const selectedSet = new Set(selected);
+        const correctCount = selected.filter(x => correctSet.has(x)).length;
+        const wrongCount = selected.filter(x => !correctSet.has(x)).length;
+        const missedCount = q.correct.filter(x => !selectedSet.has(x)).length;
+        const perfect = wrongCount === 0 && missedCount === 0;
+        const earned = Math.max(0, Math.round((correctCount - wrongCount) / q.correct.length * q.points));
+        decorateOptions(q);
+        result = {
+          correct: perfect,
+          earned,
+          message: perfect
+            ? "Perfect. That was smoother than a fresh whiteboard marker."
+            : `You found ${correctCount}/${q.correct.length} correct choices. Missed: ${missedCount}. Extra decoys picked: ${wrongCount}.`
+        };
+      }
+
+      if (q.type === "matching") {
+        const selects = [...document.querySelectorAll("select")];
+        const allChosen = selects.every(sel => sel.value);
+        if (!allChosen) {
+          toast("Choose an answer for each row.");
+          return;
+        }
+        let correctCount = 0;
+        selects.forEach(sel => {
+          const correct = sel.value === sel.dataset.answer;
+          sel.classList.toggle("correct", correct);
+          sel.classList.toggle("wrong", !correct);
+          if (correct) correctCount++;
+        });
+        const perfect = correctCount === selects.length;
+        const earned = Math.round((correctCount / selects.length) * q.points);
+        result = {
+          correct: perfect,
+          earned,
+          message: perfect ? "Perfect sort. The Virtue Vault opens." : `You matched ${correctCount}/${selects.length} correctly.`
+        };
+      }
+
+      applyResult(q, result);
+    }
+
+    function decorateOptions(q) {
+      const correctSet = new Set(q.type === "single" ? [q.correct] : q.correct);
+      document.querySelectorAll(".option").forEach(el => {
+        const val = el.dataset.value;
+        const selected = el.classList.contains("selected");
+        if (correctSet.has(val)) el.classList.add("correct");
+        if (selected && !correctSet.has(val)) el.classList.add("wrong");
+      });
+    }
+
+    function applyResult(q, result) {
+      const already = state.answered[q.id];
+      if (!already) {
+        state.score += result.earned;
+        state.streak = result.correct ? state.streak + 1 : 0;
+        state.answered[q.id] = { earned: result.earned, correct: result.correct };
+        if (result.correct && !state.badges.includes(q.badge)) {
+          state.badges.push(q.badge);
+          localStorage.setItem("healthQuestBadges", JSON.stringify(state.badges));
+          confetti();
+          toast(`Badge unlocked: ${q.badge}`);
+        } else if (result.earned > 0) {
+          toast(`+${result.earned} points`);
+        } else {
+          toast("No points this round. The comeback arc begins.");
+        }
+        if (state.score > state.best) {
+          state.best = state.score;
+          localStorage.setItem("healthQuestBest", String(state.best));
+        }
+      }
+
+      updateScore();
+      renderBadges();
+      renderTopics();
+
+      const feedback = document.getElementById("feedback");
+      feedback.className = "feedback show " + (result.correct ? "good" : result.earned > 0 ? "mid" : "bad");
+      feedback.innerHTML = `
+        <strong>${escapeHTML(result.message)}</strong>
+        <br><br>${escapeHTML(q.explanation)}
+      `;
+
+      document.getElementById("checkBtn").disabled = true;
+      document.getElementById("nextBtn").disabled = false;
+    }
+
+    function showHint(q) {
+      let hint = "Read the wording carefully. Decoy answers often sound silly, extreme or unsafe.";
+      if (q.id === "respect-capsule") hint = "CAPSULE G: C, A, P, S, U, L, E, G. Decode each letter.";
+      if (q.id === "identity-factors") hint = "Look for broad influences on identity and health behaviour, not random facts.";
+      if (q.id === "consent") hint = "If there is uncertainty, pressure, fear or silence, stop and check.";
+      if (q.id === "negative-coping") hint = "Negative coping usually avoids, harms, escalates or numbs the problem.";
+      if (q.type === "matching") hint = "Think of the virtue column each strength came from in the table.";
+      toast(hint);
+    }
+
+    function renderResults() {
+      const maxScore = questionBank.reduce((sum, q) => sum + q.points, 0);
+      const pct = Math.round((state.score / maxScore) * 100);
+      let trophy = "🏆";
+      let message = "Legendary run. The Boredom Boss has been sent to detention.";
+      if (pct < 50) { trophy = "🧪"; message = "Good start. Do review mode and farm those points."; }
+      else if (pct < 75) { trophy = "🛡️"; message = "Solid quest. A few decoys still got through the shield."; }
+      else if (pct < 90) { trophy = "🦸"; message = "Excellent. You are almost quiz-proof."; }
+
+      quizArea.innerHTML = `
+        <section class="question-card reward-screen">
+          <span class="trophy">${trophy}</span>
+          <h2>Quest Complete</h2>
+          <div class="final-score">${state.score}/${maxScore}</div>
+          <p class="prompt">${message}</p>
+          <div class="summary-grid">
+            <div class="summary-item"><b>Accuracy</b><span>${pct}%</span></div>
+            <div class="summary-item"><b>Best score</b><span>${state.best}</span></div>
+            <div class="summary-item"><b>Badges unlocked</b><span>${state.badges.length}/${badgeDefinitions.length}</span></div>
+          </div>
+          <div class="hero-actions" style="justify-content:center;">
+            <button class="gold" onclick="startQuiz(false)">Play Again</button>
+            <button class="secondary" onclick="startQuiz(true)">Review Mode</button>
+          </div>
+        </section>
+      `;
+      confetti();
+      updateScore();
+    }
+
+    function confetti() {
+      const colours = ["#7dd3fc", "#facc15", "#f472b6", "#22c55e", "#a78bfa", "#fb923c"];
+      for (let i = 0; i < 36; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.background = colours[Math.floor(Math.random() * colours.length)];
+        piece.style.animationDelay = (Math.random() * 0.4) + "s";
+        piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+        document.body.appendChild(piece);
+        setTimeout(() => piece.remove(), 2300);
+      }
+    }
+
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[s]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(str).replace(/`/g, "&#96;");
+    }
+
+    render();
+  </script>
+</body>
+</html>
